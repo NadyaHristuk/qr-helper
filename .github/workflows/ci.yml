@@ -5,7 +5,7 @@ permissions:
 
 on:
   push:
-    branches: [main, develop, master, pre-demo-hardening, product-redesign-v2]
+    branches: [main, develop, master, pre-demo-hardening, product-redesign-v2, 'fix/**']
   pull_request:
 
 jobs:
