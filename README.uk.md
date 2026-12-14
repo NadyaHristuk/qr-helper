@@ -58,7 +58,7 @@
 | Web | Next.js App Router, React, TypeScript, Tailwind CSS |
 | Локалізація | next-intl; `/ua`, `/en` |
 | Доменна логіка | Генерація QR payload, каталог, кошик, оцінка контрасту |
-| Сервер | Next.js route handlers, React Hook Form, Zod |
+| Сервер | Next.js route handlers, Zod; React Hook Form на клієнті |
 | Дані | PostgreSQL / Prisma; замовлення та незалежні Dynamic QR |
 | Інфраструктура | Vercel, GitHub Actions, npm lockfile |
 
