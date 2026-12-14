@@ -60,7 +60,7 @@ The redesign reuses the existing payload engine and order contract rather than r
 | Web | Next.js App Router, React, TypeScript, Tailwind CSS |
 | Localization | next-intl; `/ua` and `/en` |
 | Domain logic | QR payload builders, product catalog, cart mapping and contrast heuristic |
-| Server | Next.js route handlers; React Hook Form and Zod validation |
+| Server | Next.js route handlers; Zod validation (React Hook Form on the client) |
 | Persistence | PostgreSQL / Prisma; orders and independent Dynamic QR records |
 | Delivery | Vercel, GitHub Actions, npm lockfile |
 
