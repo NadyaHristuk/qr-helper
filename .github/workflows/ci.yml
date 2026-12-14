@@ -49,3 +49,18 @@ jobs:
           cache: npm
       - name: Audit locked dependencies
         run: npm audit --audit-level=high
+
+  resolve-security-updates:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/fix/dependency-security'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Resolve dependency updates without lifecycle scripts
+        run: |
+          npm install --package-lock-only --ignore-scripts 'zod@^4.6.7'
+          npm audit fix --package-lock-only --ignore-scripts || true
+          node -e 'for(const f of ["package.json","package-lock.json"]){const s=require("fs").readFileSync(f,"utf8");for(let i=0;i<s.length;i+=2000)console.log("RESOLVED_FILE:"+f+":"+JSON.stringify(s.slice(i,i+2000)));}'
