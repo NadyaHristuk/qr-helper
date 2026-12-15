@@ -81,3 +81,7 @@ jobs:
           path: |
             package.json
             package-lock.json
+      - name: Emit verified manifests for review
+        if: success()
+        run: |
+          node -e 'for(const f of ["package.json","package-lock.json"]){const s=require("fs").readFileSync(f,"utf8");for(let i=0;i<s.length;i+=2000)console.log("RESOLVED_FILE:"+f+":"+JSON.stringify(s.slice(i,i+2000)));}'
