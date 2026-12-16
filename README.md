@@ -14,11 +14,11 @@
 
 A café wants more Google reviews, a salon wants easier booking, and a shop wants customers to find its contacts. They need a physical tool that makes the next customer action obvious, not a lesson in QR formats.
 
-The project originated before Russia's full-scale invasion of Ukraine in 2022, when an acquaintance proposed a real business idea and I built a prototype. The commercial initiative was put on hold during the war. I am now independently developing the concept into a more complete product. This is not a course assignment; it has not yet been commercially launched.
+In January 2022, an acquaintance and I discussed a real business idea for physical QR products. Russia's full-scale invasion of Ukraine interrupted those plans before development began. Later, I returned to the idea and began developing it independently using AI-assisted engineering. This is not a course assignment; it has not yet been commercially launched.
 
 ## My role
 
-I own the product direction, user journeys, architecture choices, implementation priorities and acceptance criteria. The current iteration uses AI-assisted engineering for implementation, refactoring, debugging and QA, with human-controlled decisions and review.
+I own the product direction, user journeys, architecture choices, implementation priorities and acceptance criteria. From the first implementation, the project has used AI-assisted engineering for implementation, refactoring, debugging and QA, with human-controlled decisions and review.
 
 The repository demonstrates frontend and full-stack integration, product thinking, backward-compatible evolution, localization, security boundaries and quality assurance. See the [case study](docs/case-study.md) for concrete decisions and their evidence.
 
