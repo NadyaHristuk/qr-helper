@@ -4,7 +4,7 @@
 
 ## Context and role
 
-In January 2022, an acquaintance and I discussed a commercial idea for QR-enabled physical products. Russia's full-scale invasion of Ukraine interrupted those plans before development began. I later returned to the idea and developed it independently using AI-assisted engineering, from the first implementation onward. The result is a functional demo, not a commissioned production deployment or a classroom exercise.
+QR Helper began with a real business idea proposed by an acquaintance. We explored the concept through paper prototypes, mapping screens, user flows and product logic. I then developed the concept into a functional web application with ChatGPT as an engineering assistant. The project addresses a real business need and remains a pre-commercial demo.
 
 My role spans product direction, frontend and full-stack integration, architecture choices, implementation priorities, and acceptance. AI agents assist with implementation and technical review; the engineering workflow remains human-directed. The evidence below describes the repository, not an unsupported claim of commercial adoption or individual manual authorship of every line.
 
