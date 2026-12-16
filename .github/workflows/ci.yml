@@ -50,3 +50,49 @@ jobs:
       - name: Audit locked dependencies
         run: npm audit --audit-level=high
 
+  database-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: qr_test
+          POSTGRES_PASSWORD: qr_test
+          POSTGRES_DB: qr_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U qr_test -d qr_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://qr_test:qr_test@localhost:5432/qr_test
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx --no-install prisma validate
+      - run: npm run db:push
+      - name: Verify Prisma client CRUD
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const { PrismaClient } = require('@prisma/client');
+          const db = new PrismaClient();
+          async function main() {
+            const qr = await db.dynamicQr.create({data:{slug:'ci-smoke',targetUrl:'https://example.com'}});
+            assert.equal((await db.dynamicQr.findUnique({where:{slug:qr.slug}})).id, qr.id);
+            assert.equal((await db.dynamicQr.update({where:{id:qr.id},data:{active:false}})).active,false);
+            await db.dynamicQr.delete({where:{id:qr.id}});
+            const order = await db.order.create({data:{template:'standard',priceKop:100,customerName:'CI',customerPhone:'000',city:'Test',npOffice:'Test',itemsJson:'[]'}});
+            assert.equal((await db.order.findUnique({where:{id:order.id}})).status,'created');
+            assert.equal((await db.order.update({where:{id:order.id},data:{status:'confirmed'}})).status,'confirmed');
+            await db.order.delete({where:{id:order.id}});
+          }
+          main().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>db.$disconnect());
+          NODE
