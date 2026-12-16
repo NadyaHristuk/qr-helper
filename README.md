@@ -14,7 +14,7 @@
 
 A café wants more Google reviews, a salon wants easier booking, and a shop wants customers to find its contacts. They need a physical tool that makes the next customer action obvious, not a lesson in QR formats.
 
-QR Helper grew out of a real business idea proposed by an acquaintance. We sketched the initial screens, user flows and product logic on paper. I then developed those concepts into a functional web application using ChatGPT as an engineering assistant. The project addresses a real business need rather than being a portfolio exercise. It has not yet been commercially launched.
+QR Helper grew out of a real business idea proposed by an acquaintance. We sketched the initial screens, user flows and product logic on paper. I then developed those concepts into a functional web application using ChatGPT and Claude Code as complementary engineering assistants. The project addresses a real business need rather than being a portfolio exercise. It has not yet been commercially launched.
 
 ## My role
 
