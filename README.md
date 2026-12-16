@@ -1,180 +1,105 @@
 # QR Helper
 
-QR Helper is a Next.js product configurator for creating and ordering QR-based printed products for small businesses.
+**Full-stack product configurator for QR-powered customer interactions in small businesses.**
 
-The project started as a sticker-ordering MVP and is being expanded into a production-ready workflow: configurable QR designs, product/material options, quantities, delivery/payment choices, order management and an internal admin dashboard.
+[English](README.md) · [Українська](README.uk.md) · [Product & engineering case study](docs/case-study.md) · [Architecture](docs/architecture.md)
 
-## Product V2 comparison branch
+![Next.js](https://img.shields.io/badge/Next.js-15-000000) ![React](https://img.shields.io/badge/React-19-087EA4) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1) ![Prisma](https://img.shields.io/badge/Prisma-2D3748)
 
-`product-redesign-v2` presents ready-made customer interaction tools for offline businesses. The original `master` remains separate; V2 is based on `pre-demo-hardening` and includes its existing hardened backend. No deployment or database migration is part of the redesign.
+![English storefront — desktop QA capture](docs/qa/homepage-narrative/after/home-en-1440x900.png)
 
-1. Choose a business goal: reviews, Wi-Fi, menu, contacts, social, location, booking or documents.
-2. Choose the customer action and physical format.
-3. Add content and customize the printed design, size and quantity.
-4. Review physical products in the cart.
-5. Complete the existing delivery/payment checkout.
-6. Confirm the order with the business through the existing PostgreSQL/admin workflow.
+**Status:** functional V2 demo / pre-commercial product. [Configured demo address](https://qr-helper-two.vercel.app) (the deployed revision may differ from this branch). Please use fictional data when testing; online payments are not connected.
 
-All twelve legacy QR capabilities remain. Published menu/document/map/booking links use the existing URL engine. NFC is visibly unavailable; customer Smart controls are deferred until ownership and management are designed. Demo pricing remains 1 UAH per order.
+## Why this product exists
 
-See [product scope, roadmap and A/B presentation guidance](docs/product-roadmap.md) and [V2 implementation and visual QA](docs/product-redesign-v2.md).
+A café wants more Google reviews, a salon wants easier booking, and a shop wants customers to find its contacts. They need a physical tool that makes the next customer action obvious, not a lesson in QR formats.
 
-## Stack
+QR Helper grew out of a real business idea proposed by an acquaintance. We sketched the initial screens, user flows and product logic on paper. I then developed those concepts into a functional web application using ChatGPT and Claude Code as complementary engineering assistants. The project addresses a real business need rather than being a portfolio exercise. It has not yet been commercially launched.
 
-- Next.js 15 (App Router)
-- React 19
-- TypeScript
-- Tailwind CSS 4
-- next-intl (Ukrainian / English)
-- Prisma 6
-- PostgreSQL
-- react-hook-form + Zod
-- `qrcode` for QR generation
-- Vercel for preview/production deployments
-- GitHub Actions for typecheck/build CI
+## My role
 
-## Main features
+I own the product direction, user journeys, architecture choices, implementation priorities and acceptance criteria. From the first implementation, the project has used AI-assisted engineering for implementation, refactoring, debugging and QA, with human-controlled decisions and review.
 
-### Customer side
+The repository demonstrates frontend and full-stack integration, product thinking, backward-compatible evolution, localization, security boundaries and quality assurance. See the [case study](docs/case-study.md) for concrete decisions and their evidence.
 
-- Responsive UI down to 320px
-- QR payload validation before adding to cart
-- Live SVG sticker preview
-- Multiple sticker shapes
-- Standard / individual design modes
-- Custom colors
-- Multiple physical product types
-- S / M / L size selection
-- Quantity per position
-- Multi-item cart
-- Delivery selection
-- Payment preference selection
-- Customer note
-- PostgreSQL order persistence
-- Ukrainian and English UI
+## What you can do
 
-### Admin side
+| Storefront | Operations |
+| --- | --- |
+| Choose a goal: reviews, Wi-Fi, menu, contacts, social profiles, directions, booking or documents | Review persisted orders and production details |
+| Select the customer action and physical format | Search and filter orders, update fulfilment status |
+| Configure QR content, artwork, colors, shape, size and quantity with a live preview | Create, edit, activate and deactivate admin-managed Dynamic QR links |
+| Review a multi-item cart and submit a demo order | Keep a printed QR URL stable while changing its destination |
 
-Admin dashboard: `/<locale>/admin`
+The interface supports Ukrainian and English, with localized routes and responsive layouts. Menu, booking and document solutions use existing published URLs; they do not include their own hosting or booking system.
 
-Features:
+## Product in action
 
-- Password-protected admin session
-- httpOnly admin cookie
-- Order list from PostgreSQL
-- Search and status filtering
-- Operational counters
-- Order/customer/delivery details
-- Production details for every line item
-- Dynamic QR infrastructure: admin-managed editable destinations with stable printed URLs
-- Dynamic QR creation, destination editing, activation/deactivation and public URL copying
-- Status workflow:
-  - `created`
-  - `confirmed`
-  - `in_production`
-  - `ready`
-  - `shipped`
-  - `completed`
-  - `cancelled`
+| Desktop configurator | Order review |
+| --- | --- |
+| ![English editor](docs/qa/v2-polish/after/editor-en-1440x900.png) | ![Ukrainian cart](docs/qa/v2-polish/after/cart-ua-1440x900.png) |
 
-The public order API does not expose the order list.
+| Mobile storefront | Mobile configurator |
+| --- | --- |
+| <img src="docs/qa/homepage-narrative/after/home-ua-390x844.png" alt="Mobile homepage" width="240"> | <img src="docs/qa/v2-polish/after/editor-ua-390x844.png" alt="Mobile editor" width="240"> |
 
-## Environment variables
+These are committed browser QA captures from different V2 iterations, not a claim that the current deployed site is identical. [Screenshot gallery](docs/screenshots/README.md).
 
-Copy `.env.example` to `.env`:
+## From technology-first to customer-first
+
+**V1:** QR type → configuration → order.
+
+**V2:** business goal → customer action → physical format → design → cart → order.
+
+The redesign reuses the existing payload engine and order contract rather than rebuilding the backend for each use case. Historical branches preserve the original MVP (`master`), hardening work (`pre-demo-hardening`) and redesign (`product-redesign-v2`). [Read the design rationale](docs/engineering-decisions.md).
+
+## Engineering at a glance
+
+| Layer | Implementation |
+| --- | --- |
+| Web | Next.js App Router, React, TypeScript, Tailwind CSS |
+| Localization | next-intl; `/ua` and `/en` |
+| Domain logic | QR payload builders, product catalog, cart mapping and contrast heuristic |
+| Server | Next.js route handlers; Zod validation (React Hook Form on the client) |
+| Persistence | PostgreSQL / Prisma; orders and independent Dynamic QR records |
+| Delivery | Vercel, GitHub Actions, npm lockfile |
+
+A stable Dynamic QR URL resolves through `/q/:slug` to the current HTTPS destination. The admin can change it without reprinting the physical product. Customer self-service and scan analytics are not implemented.
+
+[System architecture and request flows](docs/architecture.md) · [Dynamic QR design](docs/dynamic-qr-proposal.md)
+
+## Quality and security
+
+- [Security PR #2](https://github.com/NadyaHristuk/qr-helper/pull/2) was merged after [CI #17](https://github.com/NadyaHristuk/qr-helper/actions/runs/49740863937) passed type checking, regression tests, production build, and Prisma schema validation and CRUD smoke tests for orders and Dynamic QR records against isolated PostgreSQL 16. The dependency audit passed the high-severity threshold; one moderate semver advisory (GHSA-rfgr-cjwv-66j6) remained on 16 December 2026.
+- Documented V2 QA includes 34 regression checks and a later 198-combination browser-emulation pass (nine pages, 22 locale/viewport cases), with no recorded runtime exceptions or error-level logs in that pass.
+- Public order creation is separated from admin-only order listing; request bodies are bounded before parsing, QR payloads validated, admin mutations origin-checked, and QR responses not publicly cached.
+- Admin authentication is a shared-password demo session, not a multi-tenant identity system. Dynamic QR destinations are validated and redirects fail closed.
+
+See [QA evidence](docs/qa/v2-polish/README.md), [verification summary](docs/qa/v2-polish/verification-summary.json) and [security findings](docs/qa-hardening.md). Browser emulation is not physical-device testing; checkout fixture tests did not write to the database. Database smoke tests do not constitute end-to-end checkout testing or production database verification. A passing audit threshold does not imply zero vulnerabilities.
+
+## Run locally
+
+Use Node.js 22, npm and a **separate development PostgreSQL database**.
 
 ```bash
-DATABASE_URL="postgresql://user:password@host/dbname?sslmode=require"
-ADMIN_PASSWORD="use-a-strong-private-password"
-APP_URL="https://qr-helper-two.vercel.app"
-# Optional comma-separated extra origins serving this application:
-DYNAMIC_QR_SERVICE_ORIGINS=""
-```
-
-Never commit the real admin password.
-
-Set `APP_URL` to the durable HTTPS origin used on printed Dynamic QR products. Vercel defaults to the existing production host when it is omitted; local development without it copies the current host for testing and shows a printing reminder. Add any other application host aliases to `DYNAMIC_QR_SERVICE_ORIGINS` to prevent redirect loops across domains.
-
-## Local development
-
-```bash
-npm install
+npm ci
 cp .env.example .env
+# Set DATABASE_URL, ADMIN_PASSWORD and APP_URL in .env
 npm run db:push
 npm run dev
 ```
 
-Open:
-
-- `/ua` — Ukrainian storefront
-- `/en` — English storefront
-- `/ua/admin` or `/en/admin` — admin dashboard
-
-## Database changes
-
-This project currently uses Prisma `db push` rather than a migration history.
-
-After pulling a version with a changed Prisma schema, run:
+Open `http://localhost:3000/ua` or `/en`; the admin is at `/<locale>/admin`.
 
 ```bash
-npm run db:push
-```
-
-For Vercel, `DATABASE_URL` must point to the same PostgreSQL database and the schema must be synchronized before using the new runtime fields.
-
-## Quality checks
-
-```bash
-npm run typecheck
-npm test
-npm run build
-# or
 npm run check
+npm audit --audit-level=high
 ```
 
-GitHub Actions runs typecheck, regression tests and build on pushes and pull requests.
+[Environment, database and deployment instructions](docs/deployment.md).
 
-See [pre-demo QA findings and verification limits](docs/qa-hardening.md) and the [implemented Dynamic QR infrastructure and future work](docs/dynamic-qr-proposal.md). Payment QR remains a disabled concept pending merchant integration. Demo pricing is 1 UAH; no card details are collected.
+## Current boundaries and next steps
 
-## API/security notes
+The checkout uses a 1 UAH demo price and does not process payments. Delivery integration, print-ready export and manufacturing specifications are pending. NFC is disabled; QR contrast is a screen-based heuristic, not scan or print certification. Customer accounts, Dynamic QR ownership, analytics, rate limiting and operational monitoring remain future work.
 
-- Order creation is public, but order listing is admin-only.
-- QR image generation uses POST rather than putting QR payloads into public GET query strings.
-- QR image responses are not publicly cached.
-- Customer order fields are validated with Zod.
-- Admin access is isolated behind a server-side password check and httpOnly session cookie.
-- Admin mutations require an `Origin` header matching the exact request origin; CLI clients must provide it explicitly.
-- Public `/q/:slug` routes resolve admin-created records and return uncached `302` redirects. No scan analytics or destination preview requests are performed.
-
-To order a product with an editable destination, create its Dynamic QR in the admin dashboard and paste the copied public URL into an existing URL-based sticker input. The editor and checkout retain their existing flow; customer Dynamic QR creation and ownership are future work.
-
-## Product roadmap
-
-Already represented in the UI for stakeholder discussion:
-
-- Menu / price list QR
-- Location / directions
-- Messenger links
-- Booking / appointments
-- Promo / coupon
-- Instruction / PDF / document
-- Extended review flows
-- QR + NFC
-- Signs / stands / posters / business cards
-
-Next architectural layer after the current order workflow is stable:
-
-- Customer ownership and self-service management of Dynamic QR destinations
-- Scan analytics
-- Online payment gateway + webhook handling
-- Nova Poshta API integration
-- Production PDF/SVG/print-sheet export
-- Notifications
-- Rate limiting / CAPTCHA / idempotency
-- Automated API/QR tests and monitoring
-
-## Development approach
-
-The project is intentionally developed with an AI-assisted engineering workflow. AI is used as an implementation agent for auditing, refactoring, UX iteration, security hardening, deployment work and feature implementation, while product scope, architecture decisions, constraints, review and acceptance remain human-controlled.
-
-That workflow is part of what this repository demonstrates: not only frontend coding, but the ability to direct AI effectively across a real product lifecycle.
+[Product roadmap](docs/product-roadmap.md) · [Engineering decisions](docs/engineering-decisions.md)
