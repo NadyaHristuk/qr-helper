@@ -96,3 +96,19 @@ jobs:
           }
           main().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>db.$disconnect());
           NODE
+
+  resolve-semver:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/fix/semver-security'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm update semver --package-lock-only --ignore-scripts
+      - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: |
+          node -e 'const fs=require("fs"); const s=fs.readFileSync("package-lock.json","utf8"); for(let i=0;i<s.length;i+=2000) console.log("RESOLVED_LOCK:"+JSON.stringify(s.slice(i,i+2000)))'
