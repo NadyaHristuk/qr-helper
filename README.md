@@ -70,12 +70,12 @@ A stable Dynamic QR URL resolves through `/q/:slug` to the current HTTPS destina
 
 ## Quality and security
 
-- Type checking, Node regression tests and production build are automated. The [baseline main CI](https://github.com/NadyaHristuk/qr-helper/actions/runs/49285498504) passed all three; its separate dependency audit did not pass.
+- [Security PR #2](https://github.com/NadyaHristuk/qr-helper/pull/2) was merged after [CI #17](https://github.com/NadyaHristuk/qr-helper/actions/runs/49740863937) passed type checking, regression tests, production build, and Prisma schema validation and CRUD smoke tests for orders and Dynamic QR records against isolated PostgreSQL 16. The dependency audit passed the high-severity threshold; one moderate semver advisory (GHSA-rfgr-cjwv-66j6) remained on 16 December 2026.
 - Documented V2 QA includes 34 regression checks and a later 198-combination browser-emulation pass (nine pages, 22 locale/viewport cases), with no recorded runtime exceptions or error-level logs in that pass.
 - Public order creation is separated from admin-only order listing; request bodies are bounded before parsing, QR payloads validated, admin mutations origin-checked, and QR responses not publicly cached.
 - Admin authentication is a shared-password demo session, not a multi-tenant identity system. Dynamic QR destinations are validated and redirects fail closed.
 
-See [QA evidence](docs/qa/v2-polish/README.md), [verification summary](docs/qa/v2-polish/verification-summary.json) and [security findings](docs/qa-hardening.md). Browser emulation is not physical-device testing; checkout fixture tests did not write to the database. Dependency remediation is tracked separately; a passing build does not imply a clean security audit.
+See [QA evidence](docs/qa/v2-polish/README.md), [verification summary](docs/qa/v2-polish/verification-summary.json) and [security findings](docs/qa-hardening.md). Browser emulation is not physical-device testing; checkout fixture tests did not write to the database. Database smoke tests do not constitute end-to-end checkout testing or production database verification. A passing audit threshold does not imply zero vulnerabilities.
 
 ## Run locally
 
