@@ -4,7 +4,7 @@
 
 ## Context and role
 
-QR Helper originated before the full-scale invasion of Ukraine in 2022. An acquaintance had a commercial idea for QR-enabled physical products; I built a prototype. The initiative was put on hold during the war. The current project independently develops that idea into a functional demo, not a commissioned production deployment or a classroom exercise.
+In January 2022, an acquaintance and I discussed a commercial idea for QR-enabled physical products. Russia's full-scale invasion of Ukraine interrupted those plans before development began. I later returned to the idea and developed it independently using AI-assisted engineering, from the first implementation onward. The result is a functional demo, not a commissioned production deployment or a classroom exercise.
 
 My role spans product direction, frontend and full-stack integration, architecture choices, implementation priorities, and acceptance. AI agents assist with implementation and technical review; the engineering workflow remains human-directed. The evidence below describes the repository, not an unsupported claim of commercial adoption or individual manual authorship of every line.
 
