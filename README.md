@@ -14,7 +14,7 @@
 
 A café wants more Google reviews, a salon wants easier booking, and a shop wants customers to find its contacts. They need a physical tool that makes the next customer action obvious, not a lesson in QR formats.
 
-In January 2022, an acquaintance and I discussed a real business idea for physical QR products. Russia's full-scale invasion of Ukraine interrupted those plans before development began. Later, I returned to the idea and began developing it independently using AI-assisted engineering. This is not a course assignment; it has not yet been commercially launched.
+QR Helper grew out of a real business idea proposed by an acquaintance. We sketched the initial screens, user flows and product logic on paper. I then developed those concepts into a functional web application using ChatGPT as an engineering assistant. The project addresses a real business need rather than being a portfolio exercise. It has not yet been commercially launched.
 
 ## My role
 
