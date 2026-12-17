@@ -17,10 +17,10 @@ Configure the following variables in `.env` (never commit real credentials):
 | --- | --- |
 | DATABASE_URL | PostgreSQL connection string; use a development database for local testing |
 | ADMIN_PASSWORD | Strong private shared admin password |
-| APP_URL | Canonical origin for generated Dynamic QR URLs; local testing can use http://localhost:3000 |
+| APP_URL | Permanent HTTPS origin for printed Dynamic QR URLs (no path, credentials, query or fragment); leave unset in local development |
 | DYNAMIC_QR_SERVICE_ORIGINS | Optional comma-separated additional application origins used to reject redirect loops |
 
-For production, use a durable HTTPS APP_URL. If omitted on Vercel, the current implementation has a configured production-host fallback; explicitly configuring the intended domain is preferable.
+For local development, keep `APP_URL` **unset** (remove or comment out the line in `.env`, rather than assigning an empty string). The admin will use the current browser origin for test URLs. `http://localhost:3000` cannot be assigned to `APP_URL` because the application requires HTTPS when it is explicitly set. Never print local or temporary preview URLs. For a deployed environment, set the intended durable HTTPS origin explicitly; Vercel otherwise uses the configured production-host fallback.
 
 ```bash
 npm run db:push
@@ -33,10 +33,10 @@ Open `http://localhost:3000/ua` or `/en`. The admin dashboard is at `/<locale>/a
 
 ```bash
 npm run check
-npm audit --audit-level=high
+npm audit --audit-level=moderate
 ```
 
-The check script runs TypeScript, regression tests and the Next.js production build. Dependency audit runs separately in GitHub Actions. Review any failed check; do not bypass a security failure to obtain a green badge. See [QA findings](qa-hardening.md).
+The check script runs TypeScript, regression tests and the Next.js production build. GitHub Actions runs a separate dependency audit at the moderate threshold and validates the Prisma schema and CRUD operations in an isolated PostgreSQL 16 service. A passing audit is point-in-time evidence. Review any failed check; do not bypass a security failure to obtain a green badge. See [QA findings](qa-hardening.md).
 
 ## Preview and production
 
@@ -44,7 +44,7 @@ The check script runs TypeScript, regression tests and the Next.js production bu
 2. Configure the environment variables separately for Preview and Production; avoid sharing the production database with preview tests.
 3. Review the Prisma schema against the target database. The project currently uses `prisma db push`, not a migration history. Use a backup and review the schema changes before any production synchronization; never force destructive changes.
 4. Build and test the chosen revision on Preview, including the editor, checkout with synthetic data, protected admin routes and Dynamic QR. Remove test data only from the test environment.
-5. Once CI, dependency remediation and preview acceptance are complete, configure `main` as the production branch and deploy the approved revision. Confirm the production domain and smoke-test without exposing credentials.
+5. Once CI, dependency remediation and preview acceptance are complete, confirm the intended production branch (`main`) before deploying the approved revision. Confirm the production domain and smoke-test without exposing credentials.
 6. Retain the previous deployment for rollback. Application rollback does not undo database schema changes; plan separately for schema compatibility.
 
 Historical branches are retained for comparison. The existing configured demo address is [qr-helper-two.vercel.app](https://qr-helper-two.vercel.app); this runbook does not certify its current deployment, branch or database configuration.
