@@ -1,6 +1,6 @@
 # Product V2: interaction tools for offline businesses
 
-The comparison branch is `product-redesign-v2`, based on `pre-demo-hardening`. `master` remains Version A. No production deployment, database schema or order API change is part of this iteration.
+This document records the V2 redesign scope. The current integrated V2 demo and subsequent CI/security/documentation updates live on `main`; the comparison branch `product-redesign-v2` is based on `pre-demo-hardening`. `master` remains Version A. No production deployment, database schema or order API change was part of the storefront redesign itself.
 
 ## Customer-facing now
 

@@ -57,13 +57,14 @@ These matching captures show **within-V2** iteration, not the original MVP. The 
 | [34 regression checks](product-redesign-v2.md#verification) | Payload, Dynamic QR and presentation logic |
 | [198 page/locale/viewport combinations](qa/v2-polish/verification-summary.json) | Later browser-emulation pass, zero recorded runtime exceptions or error-level logs |
 | [Homepage QA](qa/homepage-narrative/README.md) | 22 locale/viewport combinations and responsive narrative checks |
-| [Baseline main CI](https://github.com/NadyaHristuk/qr-helper/actions/runs/49285498504) | Typecheck, regression tests and build passed; dependency audit failed |
+| [Baseline main CI](https://github.com/NadyaHristuk/qr-helper/actions/runs/49285498504) | Historical baseline: typecheck, tests and build passed; dependency audit failed |
+| [Security PR #3](https://github.com/NadyaHristuk/qr-helper/pull/3) and [main CI, 17 December 2026](https://github.com/NadyaHristuk/qr-helper/actions/runs/50017583637) | 34/34 regression tests, TypeScript, production build and isolated PostgreSQL 16 Prisma schema/CRUD checks passed; moderate-threshold dependency audit reported 0 vulnerabilities |
 
 The 198-combination pass used a mocked checkout with no database writes. Physical devices, Safari, production print samples, conversion improvements and commercial adoption are not established by these tests.
 
 ## AI-assisted engineering
 
-The workflow is scope → constraints → small implementation increments → code/diff review → automated and browser checks → acceptance. Historical branches and QA records make the evolution inspectable. AI assistance is not a substitute for understanding the architecture or verifying results. Dependency remediation is a separate release gate, not evidence of a clean audit today.
+The workflow is scope → constraints → small implementation increments → code/diff review → automated and browser checks → acceptance. Historical branches and QA records make the evolution inspectable. AI assistance is not a substitute for understanding the architecture or verifying results. Dependency remediation remains a separate release gate. The successful 17 December 2026 audit is point-in-time evidence, not a guarantee against future advisories.
 
 ## What remains
 

@@ -1,8 +1,10 @@
 # QR Helper — QR-Помічник
 
-**Full-stack платформа для створення, замовлення й керування фізичними QR-продуктами для малого бізнесу.**
+**Full-stack конфігуратор для малого бізнесу: дизайн і замовлення фізичних QR-продуктів — від настільних табличок для відгуків до візиток.**
 
 [English](README.md) · [Українська](README.uk.md) · [Продуктовий та інженерний кейс (EN)](docs/case-study.md) · [Архітектура (EN)](docs/architecture.md)
+
+[![CI — main](https://github.com/NadyaHristuk/qr-helper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NadyaHristuk/qr-helper/actions/workflows/ci.yml?query=branch%3Amain)
 
 ![Головна сторінка українською](docs/qa/homepage-narrative/after/home-ua-1440x900.png)
 
@@ -25,7 +27,7 @@ QR Helper виник із реальної бізнес-ідеї, яку зап�
 | Для клієнта | Для адміністратора |
 | --- | --- |
 | Вибір бізнес-цілі: відгуки, Wi-Fi, меню, контакти, соцмережі, локація, запис, документи | Перегляд збережених замовлень та виробничих деталей |
-| Вибір дії клієнта й фізичного формату | Пошук, фільтрація та зміна статусу замовлення |
+| Вибір дії клієнта й фізичного формату | Пошук і фільтрація останніх 200 замовлень, зміна статусу |
 | Налаштування QR-вмісту, дизайну, кольорів, форми, розміру й кількості з попереднім переглядом | Створення, редагування, активація та деактивація динамічних QR |
 | Кошик із кількома позиціями та демозамовлення | Зміна адреси призначення без передруку QR |
 
@@ -62,13 +64,13 @@ QR Helper виник із реальної бізнес-ідеї, яку зап�
 | Дані | PostgreSQL / Prisma; замовлення та незалежні Dynamic QR |
 | Інфраструктура | Vercel, GitHub Actions, npm lockfile |
 
-Стабільна адреса `/q/:slug` перенаправляє відвідувача на поточну HTTPS-адресу. Адміністратор може її змінити; кабінет клієнта та аналітика сканувань ще не реалізовані.
+Стабільна адреса `/q/:slug` перенаправляє відвідувача на поточну HTTPS-адресу. Адміністратор може змінити її без передруку QR. Для замовлення адміністратор створює Dynamic QR і копіює посилання в наявний редактор продукту на основі URL; окремого клієнтського режиму Dynamic QR немає. Кабінет клієнта та аналітика сканувань ще не реалізовані.
 
 [Архітектура](docs/architecture.md) · [Dynamic QR](docs/dynamic-qr-proposal.md)
 
 ## Якість і безпека
 
-- [Security PR №2](https://github.com/NadyaHristuk/qr-helper/pull/2) об'єднано після успішного [CI №17](https://github.com/NadyaHristuk/qr-helper/actions/runs/49740863937): TypeScript, регресійні тести, production build, валідація схеми Prisma та CRUD-перевірки замовлень і Dynamic QR в ізольованій PostgreSQL 16. Аудит пройшов поріг high; станом на 16 грудня 2026 року залишалося одне попередження moderate для semver (GHSA-rfgr-cjwv-66j6).
+- [Security PR №3](https://github.com/NadyaHristuk/qr-helper/pull/3) усунув попередження для semver через оновлення lockfile і посилив поріг аудиту з high до moderate. [CI гілки main від 17 грудня 2026 року](https://github.com/NadyaHristuk/qr-helper/actions/runs/50017583637) пройшов перевірку TypeScript, 34/34 регресійні тести, production build, валідацію схеми Prisma та CRUD-перевірки замовлень і Dynamic QR в ізольованій PostgreSQL 16. `npm audit --audit-level=moderate` повідомив про **0 вразливостей** на момент перевірки. Попереднє оновлення залежностей: [Security PR №2](https://github.com/NadyaHristuk/qr-helper/pull/2).
 - Документовано 34 регресійні перевірки та пізніший браузерний QA на 198 комбінаціях (9 сторінок, 22 варіанти мови/розміру) без зафіксованих runtime exceptions та error-level logs у цьому проході.
 - Публічне створення замовлення відокремлено від адміністративного перегляду; розмір запиту обмежено перед парсингом, дані перевіряються, адміністративні мутації контролюють Origin.
 - Авторизація адміністратора — спільний пароль та cookie, не багатокористувацька система. Адреси Dynamic QR валідуються, небезпечні перенаправлення блокуються.
@@ -82,11 +84,17 @@ Node.js 22, npm та окрема PostgreSQL для розробки.
 ```bash
 npm ci
 cp .env.example .env
-# Налаштуйте DATABASE_URL, ADMIN_PASSWORD та APP_URL
+# Налаштуйте DATABASE_URL та надійний ADMIN_PASSWORD у .env.
+# Локально залиште APP_URL невизначеною; для деплою задайте постійний HTTPS-домен.
 npm run db:push
 npm run dev
+```
+
+Для перевірки в окремому терміналі:
+
+```bash
 npm run check
-npm audit --audit-level=high
+npm audit --audit-level=moderate
 ```
 
 Сторінки: `http://localhost:3000/ua`, `/en`, `/<locale>/admin`. [Деталі запуску та деплою (EN)](docs/deployment.md).
