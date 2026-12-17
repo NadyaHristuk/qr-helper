@@ -48,7 +48,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Audit locked dependencies
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=moderate
 
   database-integration:
     runs-on: ubuntu-latest
