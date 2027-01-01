@@ -9,7 +9,7 @@ import { Icon } from './product/Icon';
 import { ProductMockup } from './product/ProductMockup';
 import { getSticker, DEFAULT_COLORS, type StickerDef, type DesignColors, type StickerShape, type TemplateKind } from '@/lib/stickers/catalog';
 import { addToCart, type ProductType, type StickerSize } from '@/lib/stickers/cart';
-import { buildPayload } from '@/lib/qr/payloads';
+import { inspectQr, QrEncodingError } from '@/lib/qr/encoding';
 import { findSolution, solutionForCatalog, PHYSICAL_PRODUCTS, localized } from '@/lib/products/solutions';
 import { qrContrast } from '@/lib/products/quality';
 import { productMessage } from '@/lib/products/presentation';
@@ -73,10 +73,14 @@ function ConfiguredStickerEditor({ stickerKey, def, initialGoal, initialProductT
   const selectedProduct = PHYSICAL_PRODUCTS.find((product) => product.key === productType)!;
   const contrast = qrContrast(effectiveColors.qr, effectiveColors.bg);
   const contrastWarning = contrast && (contrast.ratio < 4.5 || !contrast.darkOnLight);
-  const isPayloadValid = useMemo(() => {
-    try { buildPayload(def.payloadType, value); return true; }
-    catch { return false; }
+  const qrCheck = useMemo(() => {
+    try { return { valid: true as const, moduleCount: inspectQr(def.payloadType, value).moduleCount }; }
+    catch (error) { return { valid: false as const, encodingError: error instanceof QrEncodingError }; }
   }, [def.payloadType, value]);
+  const isPayloadValid = qrCheck.valid;
+  const fillHint = !qrCheck.valid && qrCheck.encodingError
+    ? ua ? 'Дані не вміщуються в QR-код. Скоротіть їх та спробуйте ще раз.' : 'The content cannot fit in a QR code. Shorten it and try again.'
+    : def.payloadType === 'privat24' ? ua ? 'Замовлення цього варіанта ще недоступне.' : 'This option cannot be ordered yet.' : t('fillHint');
   const setField = (name: string, next: string) => setData((current) => ({ ...current, [name]: next }));
   const setColor = (key: keyof DesignColors, next: string) => setColors((current) => ({ ...current, [key]: next }));
 
@@ -121,12 +125,15 @@ function ConfiguredStickerEditor({ stickerKey, def, initialGoal, initialProductT
             <span>{localized(selectedProduct.title, locale)}</span><span>{size}</span><span>×{quantity}</span><span>{template === 'standard' ? t('templateStandard') : t('templateIndividual')}</span>
           </div>
           <p className={styles.previewNote}>{ua ? 'Тут показано макет друку. Вигляд і розмір готового виробу можуть відрізнятися.' : 'This is a print preview. The finished product may look different in size and construction.'}</p>
-          <div className={`${styles.quality} ${contrastWarning ? styles.qualityWarning : ''}`} aria-live="polite">
+          <div className={qrCheck.valid ? `${styles.quality} ${contrastWarning ? styles.qualityWarning : ''}` : 'sr-only'} aria-live="polite">
+            {qrCheck.valid ? <>
             <h3><Icon name={contrastWarning ? 'scan' : 'check'} className="h-4 w-4 shrink-0" /><span>{contrastWarning ? ua ? 'Поліпшіть контраст' : 'Improve contrast' : ua ? 'Добрий контраст' : 'Good contrast'}</span>{contrast && <span className={styles.ratio}>{contrast.ratio.toFixed(1)}:1</span>}</h3>
             <p>{contrastWarning ? ua ? 'Спробуйте темніший код на світлому фоні: такий макет може бути складно відсканувати.' : 'Try a darker code on a light background: this design may be difficult to scan.' : ua ? 'Розрахунок за кольорами екрана. Перед використанням перевірте готовий виріб камерою телефона.' : 'Calculated from screen colors. Test the finished product with a phone camera before use.'}</p>
+            <p>{ua ? 'Матриця QR' : 'QR matrix'}: {qrCheck.moduleCount} × {qrCheck.moduleCount} {ua ? 'модулів; поля 4 модулі.' : 'modules; 4-module quiet zone.'}</p>
+            </> : <p>{fillHint}</p>}
           </div>
           <div className={styles.desktopAction}>
-            {!isPayloadValid && <p className={styles.fillHint}>{def.payloadType === 'privat24' ? ua ? 'Замовлення цього варіанта ще недоступне.' : 'This option cannot be ordered yet.' : t('fillHint')}</p>}
+            {!isPayloadValid && <p className={styles.fillHint}>{fillHint}</p>}
             <button type="button" onClick={handleAdd} disabled={!isPayloadValid} className={`btn-accent ${styles.addButton}`}>{t('addToOrder')}<Icon name="arrow" className="h-4 w-4" /></button>
           </div>
         </aside>
@@ -210,7 +217,7 @@ function ConfiguredStickerEditor({ stickerKey, def, initialGoal, initialProductT
           </EditorSection>
         </div>
         <div className={styles.mobileAction}>
-          {!isPayloadValid && <p className={styles.fillHint}>{def.payloadType === 'privat24' ? ua ? 'Замовлення цього варіанта ще недоступне.' : 'This option cannot be ordered yet.' : t('fillHint')}</p>}
+          {!isPayloadValid && <p className={styles.fillHint}>{fillHint}</p>}
           <button type="button" onClick={handleAdd} disabled={!isPayloadValid} className={`btn-accent ${styles.addButton}`}>{t('addToOrder')}<Icon name="arrow" className="h-4 w-4" /></button>
         </div>
       </div>

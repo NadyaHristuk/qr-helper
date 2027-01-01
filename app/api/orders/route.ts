@@ -3,7 +3,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { priceForTemplate } from '@/lib/pricing';
-import { buildPayload, PayloadError, STICKER_TYPES } from '@/lib/qr/payloads';
+import { PayloadError, STICKER_TYPES, type StickerValue } from '@/lib/qr/payloads';
+import { inspectQr } from '@/lib/qr/encoding';
 
 const itemSchema = z.object({
   type: z.enum(STICKER_TYPES),
@@ -62,7 +63,7 @@ export async function POST(request: NextRequest) {
 
   try {
     for (const item of items) {
-      buildPayload(item.type, item.value as never);
+      inspectQr(item.type, item.value as StickerValue);
     }
   } catch (err) {
     if (err instanceof PayloadError) {

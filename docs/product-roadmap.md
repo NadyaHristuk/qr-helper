@@ -16,7 +16,7 @@ Existing QR payloads, public/admin endpoints, admin authentication, database sch
 
 The preview calculates a screen-color relative-luminance contrast ratio and warns for a light code on dark background or a ratio below a conservative 4.5:1 heuristic. This is not a QR decoding test, print certification or guarantee. The calculation follows the [W3C relative-luminance/contrast definition](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html); its text-contrast threshold does not establish QR scan reliability.
 
-No green checks are shown for scan area or print-ready dimensions. S/M/L have no approved millimetre dimensions, so minimum physical module size cannot be calculated honestly. Future production QA needs dimensions, module count, quiet-zone validation, material/lighting checks and a scan of a production sample. The existing QR engine is preserved in this visual/product iteration.
+No green checks are shown for scan area or print-ready dimensions. S/M/L have no approved millimetre dimensions, so minimum physical module size cannot be calculated honestly. Future production QA needs dimensions, module count, quiet-zone validation, material/lighting checks and a scan of a production sample. The original visual iteration preserved the QR engine. The subsequent encoding preflight validates actual symbol capacity in the editor and public APIs, reports the digital matrix size, and uses a four-module raster quiet zone for preview and generated PNG. This does not certify the complete artwork, physical quiet zone, final module dimensions, or scan success.
 
 ## Future work — outside this storefront
 
