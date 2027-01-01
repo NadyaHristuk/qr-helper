@@ -3,11 +3,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import QRCode from 'qrcode';
 import { z } from 'zod';
 import {
-  buildPayload,
   PayloadError,
   STICKER_TYPES,
   type StickerValue,
 } from '@/lib/qr/payloads';
+import { inspectQr, QR_RENDER_OPTIONS } from '@/lib/qr/encoding';
 
 /**
  * POST /api/qr
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const payload = buildPayload(
+    const { payload } = inspectQr(
       parsed.data.type,
       parsed.data.value as StickerValue,
     );
@@ -46,8 +46,7 @@ export async function POST(request: NextRequest) {
     const png = await QRCode.toBuffer(payload, {
       type: 'png',
       scale: parsed.data.scale,
-      margin: 2,
-      errorCorrectionLevel: 'M',
+      ...QR_RENDER_OPTIONS,
       color: { dark: '#101828', light: '#ffffff' },
     });
 

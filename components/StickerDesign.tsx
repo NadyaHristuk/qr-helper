@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { buildPayload, type StickerType, type StickerValue } from '@/lib/qr/payloads';
+import type { StickerType, StickerValue } from '@/lib/qr/payloads';
+import { inspectQr, QR_RENDER_OPTIONS } from '@/lib/qr/encoding';
 import { Icon, isIconName, type IconName } from './product/Icon';
 import type { DesignColors, StickerShape } from '@/lib/stickers/catalog';
 
@@ -54,32 +55,33 @@ export function StickerDesign({
   width = 260,
   className = '',
 }: StickerDesignProps) {
-  const [qr, setQr] = useState<string | null>(null);
+  const [encoded, setEncoded] = useState<{ key: string; url: string } | null>(null);
 
-  const valueKey = typeof value === 'string' ? value : JSON.stringify(value);
+  const valueKey = JSON.stringify(value);
+  const previewKey = JSON.stringify([type, valueKey, colors.qr, colors.bg]);
+  const qr = encoded?.key === previewKey ? encoded.url : null;
 
   useEffect(() => {
     let cancelled = false;
     let payload = '';
     try {
-      payload = buildPayload(type, value);
+      payload = inspectQr(type, value).payload;
     } catch {
-      setQr(null);
+      setEncoded(null);
       return;
     }
     QRCode.toDataURL(payload, {
-      margin: 1,
+      ...QR_RENDER_OPTIONS,
       scale: 8,
-      errorCorrectionLevel: 'M',
       color: { dark: colors.qr, light: colors.bg },
     })
-      .then((url) => !cancelled && setQr(url))
-      .catch(() => !cancelled && setQr(null));
+      .then((url) => !cancelled && setEncoded({ key: previewKey, url }))
+      .catch(() => !cancelled && setEncoded(null));
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [type, valueKey, colors.qr, colors.bg]);
+  }, [previewKey]);
 
   const resolvedIcon = visualIcon ?? (isIconName(icon) ? icon : undefined);
   const geom = SHAPES[shape];
